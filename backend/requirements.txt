@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+sqlalchemy
+apscheduler<4
+openai
+google-auth
+google-auth-oauthlib
+google-api-python-client
+cryptography
+beautifulsoup4
+httpx
+psycopg[binary]

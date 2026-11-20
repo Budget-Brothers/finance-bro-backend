@@ -1,0 +1,44 @@
+# Finance Bro backend
+
+The API behind the Finance Bro Chrome extension. It tracks a user's weekly budget and Amazon purchases, can read
+Amazon order emails from Gmail, and writes the nudges shown on product pages and at checkout.
+
+## Running it
+
+```bash
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env
+.venv/bin/uvicorn app.main:app --reload
+```
+
+The server runs at http://localhost:8000. Go to http://localhost:8000/docs to see and try every endpoint.
+
+To try the whole flow, keep the server running and run this in another terminal:
+
+```bash
+.venv/bin/python scripts/walkthrough.py
+```
+
+## Keys
+
+Without keys it still works, but the nudges are simple templates and Gmail receipts aren't imported. Put these in `backend/.env`:
+
+- **Groq** (for AI nudges and reading Gmail receipts): make a free key at https://console.groq.com, then set `GROQ_API_KEY` and `LLM_PROVIDER=groq`.
+- **Gmail** (optional): in https://console.cloud.google.com, turn on the Gmail API and make a "Web application"
+  OAuth client with the redirect URL `http://localhost:8000/v1/gmail/callback`. Add testers as test users, then
+  set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+- **TOKEN_ENCRYPTION_KEY** (needed for Gmail): make one with
+  `.venv/bin/python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`
+
+## Production
+
+Fill in `backend/.env.production` (copy it from `.env.production.example`), then run:
+
+```bash
+ENV_FILE=.env.production .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Locally the data is in `backend/financebro.db` (SQLite). In production, set `DATABASE_URL` to a hosted Postgres
+database instead, since a lot of free hosts wipe their disk when they restart.
