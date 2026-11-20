@@ -47,6 +47,17 @@ if input("\nConnect Gmail? [y/N] ").strip().lower() == "y":
             status = client.get("/v1/gmail/status").json()
         show("Gmail status", client.get("/v1/gmail/status"))
 
+        # the purchases that came from gmail receipts, to show the import worked
+        purchases = client.get("/v1/purchases", params={"limit": 20}).json()
+        from_gmail = [p for p in purchases if p["source"] == "gmail"]
+        print(f"\n=== Amazon purchases found in Gmail ({len(from_gmail)}) ===")
+        for p in from_gmail:
+            items = ", ".join(item["name"] for item in p["items"]) or "(no item names)"
+            print(f"{p['purchased_on']}  ${p['total_cents'] / 100:,.2f}  {items}")
+        if not from_gmail:
+            print("None found. Check last_error above, or there may be no Amazon order emails from the last 60 days.")
+        input("\n(press Enter to continue)")
+
 # 4. headphones bought 20 days ago, so step 8 has something to match
 twenty_days_ago = (date.today() - timedelta(days=20)).isoformat()
 show("Add purchase", client.post("/v1/purchases", json={
