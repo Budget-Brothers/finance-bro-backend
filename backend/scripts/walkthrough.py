@@ -1,17 +1,19 @@
 """Runs through the main API flow against a running server and prints what comes back.
 
 Start the server first, then:  .venv/bin/python scripts/walkthrough.py
+To test the deployed server:   SERVER_URL=https://your-app.onrender.com .venv/bin/python scripts/walkthrough.py
 """
 
 import json
+import os
 import time
 import webbrowser
 from datetime import date, timedelta
 
 import httpx
 
-SERVER_URL = "http://localhost:8000"
-client = httpx.Client(base_url=SERVER_URL, timeout=30)
+SERVER_URL = os.environ.get("SERVER_URL", "http://localhost:8000")
+client = httpx.Client(base_url=SERVER_URL, timeout=90)  # a sleeping free server can take ~1 min to wake up
 
 
 def show(step, response):

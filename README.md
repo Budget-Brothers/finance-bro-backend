@@ -1,7 +1,18 @@
 # Finance Bro backend
 
-The API behind the Finance Bro Chrome extension. It tracks a user's weekly budget and Amazon purchases, can read
-Amazon order emails from Gmail, and writes the nudges shown on product pages and at checkout.
+The API behind the Finance Bro Chrome extension. It tracks a user's weekly and monthly budget and Amazon purchases,
+can read Amazon order emails from Gmail, and writes the nudges shown on product pages and at checkout.
+
+## Live server
+
+https://finance-bro-backend-hz84.onrender.com (see every endpoint at [/docs](https://finance-bro-backend-hz84.onrender.com/docs))
+
+- Call `POST /v1/users` once and keep the `api_token`. Send it on every request as `Authorization: Bearer <token>`.
+- It's on Render's free plan, so it sleeps after 15 minutes with no traffic. The first request after that can take
+  about 50 seconds.
+- Any Google account can connect Gmail, but Google first shows a "Google hasn't verified this app" warning
+  (click Advanced, then Go to finance-bro-backend-hz84.onrender.com). The app isn't verified by Google, so it's
+  limited to 100 Gmail users.
 
 ## Running it
 
@@ -21,6 +32,12 @@ To try the whole flow, keep the server running and run this in another terminal:
 .venv/bin/python scripts/walkthrough.py
 ```
 
+To run it against the live server instead:
+
+```bash
+SERVER_URL=https://finance-bro-backend-hz84.onrender.com .venv/bin/python scripts/walkthrough.py
+```
+
 ## Keys
 
 Without keys it still works, but the nudges are simple templates and Gmail receipts aren't imported. Put these in `backend/.env`:
@@ -34,11 +51,4 @@ Without keys it still works, but the nudges are simple templates and Gmail recei
 
 ## Production
 
-Fill in `backend/.env.production` (copy it from `.env.production.example`), then run:
-
-```bash
-ENV_FILE=.env.production .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
-
-Locally the data is in `backend/financebro.db` (SQLite). In production, set `DATABASE_URL` to a hosted Postgres
-database instead, since a lot of free hosts wipe their disk when they restart.
+Contact Salil Khanna for backend hosting details.
