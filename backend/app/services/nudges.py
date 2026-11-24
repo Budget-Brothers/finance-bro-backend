@@ -27,6 +27,7 @@ from app.services.budget import (
     get_budget_summary,
     get_severity,
     get_spending_by_day,
+    main_budget,
     remaining_text,
     spending_above_usual,
 )
@@ -45,11 +46,17 @@ def build_facts(req, summary, severity, impact, similar, tone):
         "budget_impact": impact,
         "cart_total": fmt_dollars(req.cart_total_cents),
         "cart_items": [{"name": item.name, "price": fmt_dollars(item.price_cents)} for item in req.cart_items],
+        "has_budget": main_budget(summary) is not None,
         "has_weekly_budget": summary.remaining_this_week_cents is not None,
         "weekly_budget": fmt_dollars(summary.weekly_budget_cents),
         "spent_this_week": fmt_dollars(summary.spent_this_week_cents),
         "remaining_this_week": remaining_text(summary),
         "days_left_in_week": summary.days_left_in_week,
+        "monthly_budget": fmt_dollars(summary.monthly_budget_cents),
+        "spent_this_month": fmt_dollars(summary.spent_this_month_cents),
+        "remaining_this_month": ("no budget set" if summary.remaining_this_month_cents is None
+                                 else fmt_dollars(summary.remaining_this_month_cents)),
+        "days_left_in_month": summary.days_left_in_month,
         "usual_weekly_spend": fmt_dollars(summary.avg_weekly_spend_cents),
         "spending_above_usual_this_week": spending_above_usual(summary),
         # the LLM sends back the indexes of the ones that are real repeats
@@ -76,10 +83,11 @@ def template_nudge(facts):
         message = f"{facts['spent_this_week']} so far this week. Usually it's more like {facts['usual_weekly_spend']}."
     elif facts["severity"] == "caution":
         headline = "Worth a second look"
-        message = "This is a pretty big chunk of what's left for the week."
-    elif not facts["has_weekly_budget"]:
+        period = "week" if facts["has_weekly_budget"] else "month"
+        message = f"This is a pretty big chunk of what's left for the {period}."
+    elif not facts["has_budget"]:
         headline = "No budget set yet"
-        message = "Set a weekly budget in Finance Bro and I'll keep an eye on carts like this."
+        message = "Set a budget in Finance Bro and I'll keep an eye on carts like this."
     else:
         headline = "You're good"
         message = "This fits in your budget."

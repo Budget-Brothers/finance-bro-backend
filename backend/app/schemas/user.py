@@ -12,6 +12,7 @@ class UserCreated(BaseModel):
 class SettingsUpdate(BaseModel):
     # only fields you send get changed. 0 turns a budget off
     weekly_budget_cents: int | None = Field(default=None, ge=0)
+    monthly_budget_cents: int | None = Field(default=None, ge=0)
     daily_budget_cents: int | None = Field(default=None, ge=0)
     timezone: str | None = None
     tone: Literal["gentle", "direct", "playful"] | None = None
@@ -29,6 +30,7 @@ class SettingsUpdate(BaseModel):
 
 class SettingsOut(BaseModel):
     weekly_budget_cents: int
+    monthly_budget_cents: int
     daily_budget_cents: int | None
     timezone: str
     tone: str

@@ -30,6 +30,7 @@ class UserSettings(Base):
 
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     weekly_budget_cents: Mapped[int] = mapped_column(Integer, default=0)  # 0 means no budget
+    monthly_budget_cents: Mapped[int] = mapped_column(Integer, default=0)  # 0 means no budget
     daily_budget_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
     timezone: Mapped[str] = mapped_column(String(64), default="America/New_York")
     tone: Mapped[str] = mapped_column(String(16), default="gentle")  # gentle, direct or playful

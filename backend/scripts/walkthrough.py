@@ -27,8 +27,8 @@ resp = client.post("/v1/users")
 show("Create user", resp)
 client.headers["Authorization"] = f"Bearer {resp.json()['api_token']}"
 
-# 2. $250/week budget
-show("Set budget", client.put("/v1/settings", json={"weekly_budget_cents": 25000}))
+# 2. $250/week and $900/month budgets (nudges use the weekly one when both are set)
+show("Set budget", client.put("/v1/settings", json={"weekly_budget_cents": 25000, "monthly_budget_cents": 90000}))
 
 # 3. gmail, optional (needs the google keys in .env)
 if input("\nConnect Gmail? [y/N] ").strip().lower() == "y":

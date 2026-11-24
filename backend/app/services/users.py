@@ -22,6 +22,7 @@ def settings_response(user):
     s = user.settings
     return {
         "weekly_budget_cents": s.weekly_budget_cents,
+        "monthly_budget_cents": s.monthly_budget_cents,
         "daily_budget_cents": s.daily_budget_cents,
         "timezone": s.timezone,
         "tone": s.tone,

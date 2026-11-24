@@ -52,7 +52,7 @@ def get_status(user):
     return {
         "connected": True,
         "google_email": user.gmail.google_email,
-        "last_synced_at": user.gmail.last_synced_at,
+        "last_synced_at": as_utc(user.gmail.last_synced_at) if user.gmail.last_synced_at else None,
         "last_error": user.gmail.last_error,
     }
 
