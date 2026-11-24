@@ -11,7 +11,7 @@ Severity = Literal["info", "caution", "warning"]
 # purchased/abandoned come from the extension noticing they finished checkout or left the cart
 Outcome = Literal["declined", "proceeded", "saved_for_later", "dismissed", "purchased", "abandoned"]
 SAVED_MONEY_OUTCOMES = {"declined", "abandoned"}
-SuggestedAction = Literal["save_for_later", "remove_item", "continue", "set_reminder"]
+SuggestedAction = Literal["save_for_later", "remove_item", "continue"]
 
 
 class CartItem(BaseModel):
