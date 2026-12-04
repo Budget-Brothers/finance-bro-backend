@@ -4,6 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Query
 
 from app.api.deps import CurrentUser, SessionDep
+from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.nudge import (
     CheckIn,
     NudgeOutcomeIn,
@@ -14,6 +15,7 @@ from app.schemas.nudge import (
     PastNudge,
     ProductPageRequest,
 )
+from app.services import chat as chat_service
 from app.services import nudges as nudge_service
 from app.services.checkins import create_checkin
 
@@ -36,6 +38,13 @@ async def product_nudge(body: ProductPageRequest, user: CurrentUser, db: Session
 @router.post("/nudges/{nudge_id}/outcome", response_model=PastNudge)
 def set_outcome(nudge_id: str, body: NudgeOutcomeIn, user: CurrentUser, db: SessionDep):
     return nudge_service.set_outcome(db, user, nudge_id, body.outcome)
+
+
+# follow-up chat about a nudge. send every message after the nudge (oldest first, last one from the user).
+# the nudge itself and the facts behind it come from the database
+@router.post("/nudges/{nudge_id}/chat", response_model=ChatResponse)
+async def nudge_chat(nudge_id: str, body: ChatRequest, user: CurrentUser, db: SessionDep):
+    return await chat_service.chat(db, user, nudge_id, body.messages)
 
 
 # newest first. ?outcome=none gets the unanswered ones, ?since=2026-11-01 filters by date

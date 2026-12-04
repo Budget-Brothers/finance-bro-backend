@@ -1,0 +1,32 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# On render.com: New -> Blueprint -> pick this repo. Render asks for each "sync: false" value once.
+services:
+  - type: web
+    name: finance-bro-backend
+    runtime: python
+    plan: free  # sleeps after ~15 min idle. "starter" stays awake
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # https://<service>.onrender.com, no slash at the end
+      - key: API_BASE_URL
+        sync: false
+      # Postgres connection string, e.g. from neon.tech
+      - key: DATABASE_URL
+        sync: false
+      # ^chrome-extension://<id>$  (id from chrome://extensions)
+      - key: ALLOWED_ORIGINS_PATTERN
+        sync: false
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      # Gmail is off. To turn it on, add GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and
+      # TOKEN_ENCRYPTION_KEY on Render's Environment page and set this to true
+      - key: RUN_DAILY_GMAIL_SYNC
+        value: "false"

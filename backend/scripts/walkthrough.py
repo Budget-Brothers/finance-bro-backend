@@ -102,14 +102,29 @@ show("Checkout nudge", nudge)
 nudge_id = nudge.json()["nudge_id"]
 show("Declined", client.post(f"/v1/nudges/{nudge_id}/outcome", json={"outcome": "declined"}))
 
-# 11. nudge history
+# 11. they reply to the nudge. the extension sends every message after the nudge, oldest first
+messages = [{"role": "user", "content": "But they're on sale, should I just get them?"}]
+reply = client.post(f"/v1/nudges/{nudge_id}/chat", json={"messages": messages})
+show("Chat about the nudge", reply)
+
+# keep chatting if you want. an empty line moves on
+while reply.status_code == 200:
+    text = input("\nYou (Enter to stop): ").strip()
+    if not text:
+        break
+    messages.append({"role": "assistant", "content": reply.json()["reply"]})
+    messages.append({"role": "user", "content": text})
+    reply = client.post(f"/v1/nudges/{nudge_id}/chat", json={"messages": messages})
+    print("Finance Bro:", reply.json().get("reply") if reply.status_code == 200 else reply.text)
+
+# 12. nudge history
 show("Past nudges", client.get("/v1/nudges"))
 
-# 12. how much the nudges saved
+# 13. how much the nudges saved
 show("Nudge summary", client.get("/v1/nudges/summary"))
 
-# 13. weekly check-in
+# 14. weekly check-in
 show("Weekly check-in", client.get("/v1/checkins/weekly"))
 
-# 14. clean up the test user (deletes their data too)
+# 15. clean up the test user (deletes their data too)
 show("Delete user", client.delete("/v1/users/me"))

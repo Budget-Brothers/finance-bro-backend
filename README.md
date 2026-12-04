@@ -51,4 +51,6 @@ Without keys it still works, but the nudges are simple templates and Gmail recei
 
 ## Production
 
+To deploy on Render, use the `render.yaml` blueprint (New → Blueprint on render.com) and fill in the values it asks for.
+
 Contact Salil Khanna for backend hosting details.

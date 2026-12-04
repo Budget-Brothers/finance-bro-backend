@@ -104,3 +104,24 @@ async def ask_llm(task, system, user_msg, model_cls, retry_on_rate_limit=False):
                 errors.append(f"{name}: {e}")
                 break
     raise LLMError(", ".join(errors))
+
+
+async def ask_llm_text(task, messages, max_tokens):
+    """Plain text answer (no JSON schema) for a list of chat messages. Returns (text, "provider:model")."""
+    errors = []
+    for name, client, model in get_providers(task):
+        try:
+            resp = await client.chat.completions.create(
+                model=model,
+                messages=messages,
+                max_tokens=max_tokens,  # reasoning models count their thinking in this too
+                reasoning_effort="low",
+            )
+            text = (resp.choices[0].message.content or "").strip()
+            if not text:
+                raise LLMError("empty reply")
+            return text, f"{name}:{model}"
+        except Exception as e:
+            logger.warning("%s chat failed: %s", name, e)
+            errors.append(f"{name}: {e}")
+    raise LLMError(", ".join(errors))
