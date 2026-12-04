@@ -8,6 +8,9 @@ can read Amazon order emails from Gmail, and writes the nudges shown on product 
 https://finance-bro-backend-hz84.onrender.com (see every endpoint at [/docs](https://finance-bro-backend-hz84.onrender.com/docs))
 
 - Call `POST /v1/users` once and keep the `api_token`. Send it on every request as `Authorization: Bearer <token>`.
+- Users can reply to a nudge with `POST /v1/nudges/{nudge_id}/chat`. Nothing is saved, so send every message
+  since the nudge each time, oldest first: `"user"` for what they typed and `"assistant"` for earlier replies.
+  The last one has to be from the user. There's an example on `/docs`.
 - It's on Render's free plan, so it sleeps after 15 minutes with no traffic. The first request after that can take
   about 50 seconds.
 - Any Google account can connect Gmail, but Google first shows a "Google hasn't verified this app" warning
